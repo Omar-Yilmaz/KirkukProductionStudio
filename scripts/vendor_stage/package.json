@@ -1,0 +1,1 @@
+{"name":"vendor-stage","private":true,"dependencies":{"@fontsource/cairo":"^5.3.1","esbuild":"^0.28.2","katex":"^0.19.1","lucide":"^1.89.0","three":"^0.187.0"}}

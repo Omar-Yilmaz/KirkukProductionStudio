@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirkuk Production Engineering Studio</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="studio-shell" class="studio-shell rail-left-open">
+    <!-- Full-Bleed Dual 3D PBR & 2D Engineering Viewport -->
+    <div class="viewport-layer">
+      <canvas id="canvas-3d"></canvas>
+      <canvas id="canvas-2d" class="hidden"></canvas>
+    </div>
+
+    <!-- High-DPI Chart Stage (1. IPR & Live Wellbore Flow Split, PVT, Flash) -->
+    <section id="chart-stage" class="chart-stage ipr-split" aria-label="IPR Plots & Live Wellbore Flow">
+      <div class="chart-stage-header">
+        <div>
+          <h2 id="chart-title" class="chart-stage-title">IPR, Nodal &amp; Live Wellbore Flow</h2>
+          <div id="chart-sub" class="chart-stage-sub">Drag curve point, sweep Pwf through Pb, or turn Choke to watch gas nucleation &amp; Taylor slugging</div>
+        </div>
+        <div id="chart-ipr-tools" class="cam-strip">
+          <button id="ipr-shutin-btn" type="button" class="seg-btn" title="Shut-In (Pwf = Pr, Qo = 0)">Shut-In</button>
+          <button id="ipr-pb-btn" type="button" class="seg-btn gold" title="Snap to Bubble Point Pb &amp; Pulse 1st Bubble">1st Bubble (Pb)</button>
+          <button id="ipr-sweep-btn" type="button" class="seg-btn cyan" title="Auto-Sweep Pwf from Pr through Pb to AOF">Auto-Sweep</button>
+          <button id="ipr-aof-btn" type="button" class="seg-btn" title="Maximum Drawdown (Pwf = 0 psi AOF)">Max AOF</button>
+          <button id="ipr-zoom-btn" type="button" class="seg-btn" title="Toggle Sandface Drawdown Zoom">Sandface</button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button id="btn-ipr-submode" type="button" class="seg-btn">Dimensionless</button>
+          <button id="btn-ipr-vlp" type="button" class="seg-btn active">VLP</button>
+          <button id="btn-ipr-linj" type="button" class="seg-btn active">Linear J</button>
+          <button id="btn-export-csv" type="button" class="seg-btn cyan">CSV</button>
+          <button id="chart-back-btn" type="button" class="seg-btn active">2D Plant</button>
+        </div>
+      </div>
+      <div id="chart-canvas-wrap" class="chart-canvas-wrap ipr-split-grid">
+        <canvas id="chart-canvas"></canvas>
+        <div id="wellbore-flow-pane" class="wellbore-flow-pane">
+          <canvas id="wellbore-flow-canvas"></canvas>
+        </div>
+        <aside id="chart-side" class="chart-side-metrics"></aside>
+      </div>
+    </section>
+
+    <!-- Animated Oilfield Crew Layer -->
+    <div id="crew-layer" class="crew-layer"></div>
+
+    <!-- Top Floating Glass Bar -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <img class="brand-logo" src="assets/logos/kik.png" alt="University of Kirkuk">
+        <img class="brand-logo" src="assets/logos/eng1.png" alt="College of Engineering">
+        <div class="brand-titles">
+          <span class="brand-name">Kirkuk Production Studio</span>
+          <span class="brand-dept">UoK · Petroleum · O. Yilmaz &amp; B. Rabah</span>
+        </div>
+      </div>
+
+      <div class="nav-center">
+        <button id="preset-open-btn" type="button" class="preset-trigger" title="Choose PE2–PE20 / Tarek Ahmed 3E Case">
+          <span id="active-preset-badge" class="preset-badge">PE7</span>
+          <span id="active-preset-name" class="preset-trigger-label">Kirkuk Baba Dome Field Twin</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+
+        <div class="seg-group" role="tablist" aria-label="Viewport Mode">
+          <button type="button" class="seg-btn cyan active" data-view="ipr">IPR &amp; Flow</button>
+          <button type="button" class="seg-btn" data-view="2d">2D Plant</button>
+          <button type="button" class="seg-btn" data-view="3d">3D PBR</button>
+          <button type="button" class="seg-btn cyan" data-view="pvt">PVT</button>
+          <button type="button" class="seg-btn cyan" data-view="separator">Flash</button>
+        </div>
+
+        <div class="seg-group" aria-label="Animation Study Speed">
+          <button type="button" class="seg-btn" data-speed="0">Pause</button>
+          <button type="button" class="seg-btn" data-speed="0.25">0.25x</button>
+          <button type="button" class="seg-btn active" data-speed="0.5">0.5x</button>
+          <button type="button" class="seg-btn" data-speed="1">1x</button>
+        </div>
+      </div>
+
+      <div class="utility-cluster">
+        <button id="crew-btn" type="button" class="icon-btn active" title="Toggle 2D Mascots (3D Digital Twin always stays clean)">Crew: 2D Mascots</button>
+        <button id="mute-btn" type="button" class="icon-btn active" title="Mute/Unmute CC0 Foley Audio">Audio</button>
+        <input id="vol-slider" class="vol-slider" type="range" min="0" max="1" step="0.05" value="0.36" title="Foley Volume">
+        <button id="theme-btn" type="button" class="icon-btn" title="Switch Dark / Daylight Theme">Daylight</button>
+        <button id="toggle-left-btn" type="button" class="icon-btn active" title="Toggle Parameters Rail">Params</button>
+        <button id="toggle-right-btn" type="button" class="icon-btn" title="Toggle Process Explainer">Explainer</button>
+      </div>
+    </header>
+
+    <!-- Left Collapsible Parameter Rail (3-Way Controls) -->
+    <aside id="rail-left" class="rail rail-left" aria-label="Simulation Parameters">
+      <div class="rail-header">
+        <strong style="font-size:13px;">Direct Parameters</strong>
+        <span style="font-size:11px;color:var(--ink-muted);">Wheel · Type · Drag</span>
+      </div>
+      <div class="rail-tabs">
+        <button type="button" class="rail-tab active" data-left-tab="reservoir">Reservoir</button>
+        <button type="button" class="rail-tab" data-left-tab="wellbore">Well & Flowline</button>
+        <button type="button" class="rail-tab" data-left-tab="midstream">Midstream</button>
+      </div>
+      <div id="left-rail-body" class="rail-body"></div>
+    </aside>
+
+    <!-- Right Collapsible Process Explainer & Telemetry Rail -->
+    <aside id="rail-right" class="rail rail-right collapsed" aria-label="Process Explainer">
+      <div class="rail-header">
+        <strong style="font-size:12.5px;">Unit Process Explainer</strong>
+        <button id="explainer-lang-btn" type="button" class="icon-btn" style="height:26px;padding:0 9px;">العربية</button>
+      </div>
+      <div style="padding:8px 12px;border-bottom:1px solid var(--border-hairline);">
+        <div class="explainer-unit-pills">
+          <button type="button" class="unit-chip" data-unit="reservoir">UP-01 Reservoir</button>
+          <button type="button" class="unit-chip" data-unit="wellbore">UP-02 Tubing</button>
+          <button type="button" class="unit-chip active" data-unit="wellheadChoke">UP-03 Choke</button>
+          <button type="button" class="unit-chip" data-unit="flowlineManifold">MS-01 Flowline</button>
+          <button type="button" class="unit-chip" data-unit="separatorTrain">MS-02 3-Stage</button>
+          <button type="button" class="unit-chip" data-unit="treaterDesalter">MS-03 Desalter</button>
+          <button type="button" class="unit-chip" data-unit="producedWater">MS-04 Water</button>
+          <button type="button" class="unit-chip" data-unit="gasConditioning">MS-05 Gas/TEG</button>
+          <button type="button" class="unit-chip" data-unit="storageLactExport">MS-06 LACT</button>
+        </div>
+      </div>
+      <div id="right-rail-body" class="rail-body"></div>
+    </aside>
+
+    <!-- Subsurface First-Bubble Study Pod & Near-Wellbore Fluid Gauges (2D/3D Views) -->
+    <div id="study-pod" class="study-pod hidden" aria-label="First-Bubble Study Controls and Rock Fluid Gauges">
+      <div class="study-actions">
+        <button id="btn-auto-sweep" type="button" class="seg-btn" title="Sweep Choke from shut-in through 1st Bubble Pb to open flow">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span id="auto-sweep-lbl">Auto-Sweep</span>
+        </button>
+        <button id="btn-pulse-pb" type="button" class="seg-btn" title="Set Choke to Bubble-Point Pb and pulse 1st Gas Bubble">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><circle cx="9.5" cy="9.5" r="1.6" fill="currentColor"/></svg>
+          1st Bubble (Pb)
+        </button>
+        <button id="btn-zoom-sandface" type="button" class="seg-btn" title="Zoom directly onto Sandface perforations &amp; p(r) cone">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Sandface
+        </button>
+      </div>
+      <div class="study-gauges">
+        <div class="sg-cell"><span class="sg-k">kro</span><span id="sg-kro" class="sg-v">1.00</span><div class="sg-track"><div id="sg-kro-bar" class="sg-fill good" style="width:100%"></div></div></div>
+        <div class="sg-cell"><span class="sg-k">Sg</span><span id="sg-sg" class="sg-v">0.0%</span><div class="sg-track"><div id="sg-sg-bar" class="sg-fill cyan" style="width:0%"></div></div></div>
+        <div class="sg-cell"><span class="sg-k">μo</span><span id="sg-muo" class="sg-v">1.00x</span><div class="sg-track"><div id="sg-muo-bar" class="sg-fill amber" style="width:40%"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Bottom Floating Telemetry & Camera Strip -->
+    <footer class="bottom-dock">
+      <div id="kpi-strip" class="kpi-strip"></div>
+      <div id="cam-strip-3d" class="cam-strip hidden">
+        <button type="button" class="seg-btn" data-cam="full">Full Field</button>
+        <button type="button" class="seg-btn" data-cam="reservoir">Wellbore</button>
+        <button type="button" class="seg-btn" data-cam="choke">Choke</button>
+        <button type="button" class="seg-btn" data-cam="separators">Separators</button>
+        <button type="button" class="seg-btn" data-cam="treater">Treater</button>
+        <button type="button" class="seg-btn" data-cam="flare">Gas &amp; Flare</button>
+        <button type="button" class="seg-btn" data-cam="export">Export</button>
+      </div>
+    </footer>
+
+    <!-- Prominent Preset Selector Drawer (All PE2-PE20 + Tarek 3E) -->
+    <div id="preset-modal" class="preset-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Curriculum & Textbook Presets">
+      <div class="preset-modal">
+        <div class="preset-modal-head">
+          <div>
+            <strong style="font-size:15px;">Kirkuk PE2–PE20 & Tarek Ahmed 3E Presets</strong>
+            <div style="font-size:12px;color:var(--ink-secondary);">All classwork problems (CW1–CW9) & textbook worked examples numerically verified by xUnit</div>
+          </div>
+          <input id="preset-search" class="preset-search" type="search" placeholder="Search CW1–CW9, Vogel, Standing, Wiggins, Fetkovich, Gilbert, Tarek Ex...">
+          <button id="preset-close-btn" type="button" class="icon-btn">Close</button>
+        </div>
+        <div id="preset-list" class="preset-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.bundle.min.js"></script>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="crew.js"></script>
+  <script src="charts.js"></script>
+  <script src="wellbore-flow.js"></script>
+  <script src="pbr-textures.js"></script>
+  <script src="scene2d.js"></script>
+  <script src="scene3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<Window x:Class="KirkukProductionStudio.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Kirkuk Production Engineering Studio — Upstream → Midstream Digital Twin"
+        Width="1480" Height="900"
+        MinWidth="1180" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#070A0F">
+    <Grid>
+        <wv2:WebView2 x:Name="StudioWebView" Visibility="Collapsed" />
+        <Border x:Name="BootSplash" Background="#070A0F" Padding="24">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="Kirkuk Production Engineering Studio"
+                           Foreground="#F3F6FA" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+                <TextBlock Text="University of Kirkuk — College of Engineering (Petroleum Engineering)"
+                           Foreground="#9EB0C6" FontSize="13" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="BootStatusText" Text="Initializing Offline PBR Digital Twin..."
+                           Foreground="#F59E0B" FontSize="12" Margin="0,16,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

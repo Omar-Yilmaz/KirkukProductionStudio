@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KirkukProductionStudio.Core/KirkukProductionStudio.Core.csproj" />
+    <Project Path="src/KirkukProductionStudio.App/KirkukProductionStudio.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KirkukProductionStudio.Tests/KirkukProductionStudio.Tests.csproj" />
+  </Folder>
+</Solution>
